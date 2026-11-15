@@ -4,6 +4,7 @@ on:
   push:
     branches:
     - main
+  workflow_dispatch:
 
 jobs:
   firebase-deploy:
@@ -32,7 +33,9 @@ jobs:
 
     - name: Build
       run: npm run build
-    - uses: w9jds/firebase-action@master
+    - name: Deploy live (manual only)
+      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+      uses: w9jds/firebase-action@master
       with:
         args: deploy --only hosting
       env:
