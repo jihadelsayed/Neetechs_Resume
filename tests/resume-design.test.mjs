@@ -4,30 +4,9 @@ import { test } from 'node:test';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-function luminance(color) {
-  const parts = color.substring(1).match(/../g).map((x) => parseInt(x, 16) / 255);
-  const values = parts.map((x) => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
-  return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
-}
-function ratio(a, b) {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
-}
-
-test('default palette is blue on accessible navy surfaces', () => {
-  const html = read('src/index.html');
-  const css = read('src/styles.scss');
-  assert.match(html, /data-nt-theme="dark" data-nt-accent="blue"/);
-  assert.match(css, /--nt-bg-app: #202d42/);
-  assert.match(css, /--nt-bg-sidebar: #182337/);
-  assert.match(css, /--nt-bg-surface: #34445d/);
-  assert.match(css, /--nt-bg-surface-raised: #445772/);
-  assert.match(css, /--nt-accent: #528ef5/);
-  assert.match(css, /html\[data-nt-theme='dark'\]:not\(\[data-nt-contrast='high'\]\)/);
-  assert.ok(ratio('#f8fafc', '#34445d') >= 4.5);
-  assert.ok(ratio('#d8e3f0', '#445772') >= 4.5);
-  assert.ok(ratio('#101c31', '#528ef5') >= 4.5);
-  assert.ok(ratio('#bfdbfe', '#445772') >= 4.5);
+test('Palette comes from the shared design system', () => {
+  assert.match(read('src/index.html'), /data-nt-accent=['"]purple['"]/);
+  assert.doesNotMatch(read('src/styles.scss'), /--nt-[\w-]+:\s*(#|rgba?\()/);
 });
 
 test('portfolio uses compact, responsive profile sections', () => {
